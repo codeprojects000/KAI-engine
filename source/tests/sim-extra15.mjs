@@ -1,0 +1,22 @@
+import * as THREE from '../node_modules/three/build/three.module.js';
+const el = () => ({ style: {}, appendChild() {}, remove() {}, addEventListener() {}, querySelector: () => ({ textContent: '' }), set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h; } });
+globalThis.document = { createElement: el }; globalThis.localStorage = { _s: {}, getItem(k) { return this._s[k] ?? null; }, setItem(k, v) { this._s[k] = v; } };
+globalThis.performance ??= { now: () => Date.now() };
+const mod = await import('../js/runtime/extra15.js');
+const scene = new THREE.Scene(), player = { x: 0, y: 0, z: 0 }, entries = new Map(), msgs = [];
+const mk = (id, type, x, z) => { const o = new THREE.Object3D(); o.position.set(x, 0, z); const e = { data: { id, type }, comps: {}, obj: o, logical: true }; entries.set(id, e); return e; };
+mk('t1', 'tree', 1, 1); mk('r1', 'rock', -1, 1); const horse = mk('h1', 'horse', 2, 0);
+const enemy = mk('en', 'zombie', 6, 0); enemy.comps.stompable = { hp: 3 }; const chasers = [enemy];
+const pressed = new Set(), hurt = [];
+const api = { scene, player, entries, hud: el(), settings: { game15: { tutorial: ['a', 'b'], ghost: true } }, buffs: { speed: 0, speedMul: 1 }, groundAt: () => 0, consume: (k) => pressed.delete(k), showMessage: (m) => msgs.push(m), addScore() {}, chasers, tmp: new THREE.Vector3(), sfx: () => null, fx: () => null, addCollider() {}, facing: () => [0, 1], hurtEnemy: (e, d) => hurt.push(d), addItem() {}, countItem: () => 0, addGold() {}, healLife: () => true, projectName: 'x' };
+const x = mod.createExtra15(api);
+for (let i = 0; i < 6; i++) { pressed.add('t'); x.update(0.1, {}); }
+console.log('surowce', JSON.stringify(x.res));
+x.res.wood = 20; x.res.stone = 10; ['wall', 'tower', 'trap', 'bed', 'campfire', 'arrows'].forEach(c => x.craft(c));
+console.log('zbudowano', x.built.map(b => b.kind).join(','));
+const plot = x.built.find(b => b.kind === 'plot'); player.x = plot.x; player.z = plot.z - 1; pressed.add('t'); x.update(0.1, {}); console.log('stage po sadzeniu', plot.stage);
+for (let i = 0; i < 60; i++) x.update(1, {}); console.log('stage po czasie', plot.stage); pressed.add('t'); x.update(0.1, {}); console.log('plony', x.res.crop);
+x.summon(); for (let i = 0; i < 30; i++) x.update(0.1, {}); console.log('trafienia towarzysza/wieży/pułapki', hurt.length);
+player.x = 1.8; player.z = 0; console.log('koń', x.tryMount(), x.isMounted(), x.tryMount(), x.isMounted());
+console.log('komunikaty', msgs.slice(0, 4), msgs.some(m => String(m).includes('📘')));
+x.onWin(30); console.log('duch zapisany', !!localStorage.getItem('kai-ghost:x'));

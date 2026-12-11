@@ -1,0 +1,15 @@
+import * as THREE from '../node_modules/three/build/three.module.js';
+const ctx2d = new Proxy({}, { get: (t, k) => (k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
+globalThis.document = { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => ctx2d }) };
+const { createWorld16 } = await import('../js/runtime/world16.js');
+const scene = new THREE.Scene(), player = { x: 0, y: 0, z: 0 }, entries = new Map(), msgs = [], hits = [];
+const mk = (id, type, x, z, sx = 1) => { const o = new THREE.Group(); o.add(new THREE.Mesh(new THREE.BoxGeometry(sx, 2, sx), new THREE.MeshStandardMaterial({ color: 0x884422 }))); o.position.set(x, 1, z); o.updateMatrixWorld(true); scene.add(o); const e = { data: { id, type }, comps: {}, obj: o, logical: true }; entries.set(id, e); return e; };
+const crate = mk('c1', 'crate', 3, 0), t1 = mk('t1', 'tree', 6, 0, 2), t2 = mk('t2', 'tree', 8, 1, 2), t3 = mk('t3', 'oak', 10, 0, 2), cave = mk('cv', 'cave', 30, 30, 8), house = mk('h', 'house', -10, 5, 6);
+const enemy = mk('en', 'zombie', 12, 0); const pressed = new Set();
+const w = createWorld16({ scene, player, entries, settings: { look: { style: 'neon-city' } }, quality: 1, projectName: 'x', hemi: null, chasers: [enemy], removeCollider() {}, sfx: () => null, groundAt: () => 0, weather: () => 'none', showMessage: (m) => msgs.push(m), hurt() {}, fx: () => null, consume: (k) => pressed.delete(k), hurtEnemy: (e, d) => hits.push(d), facing: () => [1, 0], playerEntry: () => null });
+console.log('statystyki', JSON.stringify(w.stats()));
+console.log('rozbicie skrzyni', w.hitArea(3, 0, 2, 1, 0, 1.5), crate.logical === false);
+w.ignite(t1); for (let i = 0; i < 400; i++) w.update(0.1, 0.8, {}); console.log('pożar: spalone', [t1, t2, t3].filter(e => e.burnt).length, 'z 3');
+pressed.add('1'); w.update(0.1, 0.8, {}); for (let i = 0; i < 40; i++) w.update(0.1, 0.8, {}); console.log('kula ognia trafienia', hits.length);
+pressed.add('3'); w.update(0.1, 0.8, {}); console.log('piorun trafienia', hits.length);
+w.update(0.1, 0.1, {}); console.log('po nocy bez błędów, neony:', w.stats().neons);
