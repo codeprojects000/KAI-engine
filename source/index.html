@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KAI Game Engine 1.23</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b82f6'/%3E%3Cpath d='M9 8v16M9 16l9-8M9 16l9 8' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/game.css">
+  <!-- three.js ładowany z CDN. Tryb offline: patrz README.md (sekcja „Offline”). -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar" style="grid-area:top">
+    <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#3b82f6"/><path d="M9 8v16M9 16l9-8M9 16l9 8" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg><span id="engine-title">KAI Game Engine 1.23</span></div>
+    <button id="btn-wizard" class="wiz-btn-top" title="Ułóż własną grę z formularza: obrazki, setki opcji, gotowa i sprawdzona gra">✨ Kreator gry</button>
+    <input id="project-name" type="text" class="project-name adv" title="Nazwa projektu">
+    <div class="menu" data-menu>
+      <button class="menu-btn" id="menu-file" title="Zapis, otwieranie, eksport">Plik ▾</button>
+      <div class="menu-pop">
+        <button id="btn-save" data-icon="save" title="Zapisz (Ctrl+S)">Zapisz</button>
+        <button id="btn-new" title="Nowy pusty projekt">Nowy pusty projekt</button>
+        <div class="menu-sep">Z szablonu</div>
+        <div class="menu-row"><select id="template-select" title="Szablon"></select><button id="btn-new-template" title="Utwórz projekt z szablonu">Utwórz</button></div>
+        <div class="menu-sep">Zapisane projekty</div>
+        <div class="menu-row"><select id="open-select" title="Otwórz zapisany projekt"></select></div>
+        <div class="menu-sep">Pliki i kopie</div>
+        <button id="btn-save-file" title="Zapisz cały projekt do pliku na dysku (.kai)">💾 Zapisz projekt do pliku (.kai)</button>
+        <label class="file-btn" title="Otwórz projekt z pliku .kai, .json albo gry HTML wyeksportowanej z KAI">📂 Otwórz plik projektu<input id="open-file" type="file" accept=".kai,.json,.html,application/json,text/html"></label>
+        <button id="btn-versions" title="Wróć do wcześniejszej wersji projektu">🕘 Wcześniejsze wersje…</button>
+        <div class="menu-sep">Eksport i import</div>
+        <button id="btn-export-game" data-icon="export" title="Jeden plik HTML z grą, działa po dwukliknięciu">Eksport gry (HTML)</button>
+        <button id="btn-export-json" class="adv">Eksport JSON</button>
+        <label class="file-btn adv">Import JSON<input id="import-json" type="file" accept=".json,application/json"></label>
+      </div>
+    </div>
+    <div class="menu" data-menu id="menu-view">
+      <button class="menu-btn" title="Kamera, motyw, tryb">Widok ▾</button>
+      <div class="menu-pop">
+        <div class="menu-sep">Kamera</div>
+        <div class="menu-row" id="view-buttons">
+          <button data-view="persp">Perspektywa</button><button data-view="top">Góra</button><button data-view="front">Przód</button><button data-view="side">Bok</button>
+        </div>
+        <div class="menu-sep">Wygląd programu</div>
+        <button id="btn-theme" data-icon="theme" title="Jasny albo ciemny motyw">Motyw</button>
+        <button id="btn-mode" data-icon="mode" title="Prosty: tylko potrzebne przyciski. Zaawansowany: wszystkie panele.">Tryb: Prosty</button>
+        <button id="btn-assist" data-icon="assist" title="Nowe obiekty same znajdują wolne miejsce i stają na ziemi">Ułatwienia</button>
+      </div>
+    </div>
+    <div class="menu" data-menu>
+      <button class="menu-btn" title="Samouczek i pomoc">Pomoc ▾</button>
+      <div class="menu-pop">
+        <button id="btn-help" data-icon="help" title="Uruchom samouczek krok po kroku">Samouczek krok po kroku</button>
+        <button id="btn-open-helper" title="Otwórz pomocnika „Co dalej?”">Pomocnik „Co dalej?”</button>
+        <button id="btn-install" title="Zainstaluj KAI jako aplikację na pulpicie lub telefonie">📲 Zainstaluj aplikację</button>
+        <button id="btn-phone" title="Ekran grania na telefonie: galeria gier">📱 Ekran grania (telefon)</button>
+        <button id="btn-report" title="Zbierz dane o błędzie i skopiuj raport">🐞 Zgłoś problem</button>
+      </div>
+    </div>
+    <button id="btn-addons" class="addons-btn" title="Biblioteka, obiekty, logika, teren i inne narzędzia ręczne">⚙ Zaawansowane dodatki</button>
+    <div class="tb-group" id="grp-undo">
+      <button id="btn-undo" data-icon="undo" title="Cofnij (Ctrl+Z)">Cofnij</button>
+      <button id="btn-redo" data-icon="redo" title="Ponów (Ctrl+Y)">Ponów</button>
+    </div>
+    <div class="tb-spacer"></div>
+    <div class="tb-group play-group">
+      <button id="btn-play" class="play" data-icon="play" title="Play (Enter)">Play</button>
+      <button id="btn-pause" data-icon="pause" disabled title="Pauza">Pauza</button>
+      <select id="play-speed" hidden title="Tempo gry (tylko podczas testu)"><option value="1">100%</option><option value="0.5">50%</option><option value="0.25">25%</option></select>
+      <button id="btn-stop" data-icon="stop" disabled title="Stop (Esc)">Stop</button>
+    </div>
+  </header>
+
+  <aside class="panel left" style="grid-area:left">
+    <div class="panel-head">
+      <span>Świat</span><span class="count">(<span id="obj-count">0</span> obiektów)</span>
+    </div>
+    <button id="gen-wizard" class="gen-hero" title="Formularz z ilustracjami: 21 kroków i ponad 100 opcji"><b>✨ Kreator gry</b><span>Zacznij tutaj: bohater, świat, wrogowie, bonusy, pogoda. Gotowa gra w minutę.</span><i id="gen-hero-art"></i></button>
+    <nav class="lp-tabs" role="tablist">
+      <button class="on" data-lp="gen">Kreator</button>
+      <button data-lp="lib">Biblioteka</button>
+      <button data-lp="tree">Obiekty</button>
+      <button data-lp="missions">Misje</button>
+    </nav>
+    <section class="lp-sec" data-lps="missions">
+      <div id="missions" class="missions"></div>
+    </section>
+    <section class="lp-sec" data-lps="lib">
+      <div class="add-row">
+        <select id="add-type"></select>
+        <button id="btn-add" class="small" data-icon="add">Dodaj</button>
+      </div>
+      <div class="lib-head hint">Przeciągnij obiekt na scenę (albo kliknij, by dodać w środku widoku)</div>
+      <div class="lib-cats" id="lib-cats"></div>
+      <div class="lib-grid" id="lib-grid"></div>
+      <div class="packs" id="packs"></div>
+    </section>
+    <section class="lp-sec" data-lps="tree">
+      <div class="row-btns pad">
+        <button id="btn-dup" class="small" title="Duplikuj (Ctrl+D)">Duplikuj</button>
+        <button id="btn-group" class="small" title="Grupuj (Ctrl+G)">Grupuj</button>
+        <button id="btn-del" class="small danger" title="Usuń (Del)">Usuń</button>
+      </div>
+      <div id="hierarchy" class="hierarchy"></div>
+    </section>
+    <section class="lp-sec on" data-lps="gen">
+      <details class="gen-quick"><summary>Szybkie losowanie i zestawy</summary>
+      <div class="gen-box" id="gen-box">
+        <select id="gen-kind" title="Rodzaj gry"></select>
+        <input id="gen-seed" type="number" min="1" max="99999" value="1" title="Ziarno: ten sam numer daje tę samą grę">
+        <button id="gen-new" class="small" title="Zastępuje bieżący projekt nową losową grą">Losuj nową grę</button>
+        <button id="gen-add" class="small" title="Dokłada do sceny elementy wybranego rodzaju">Dodaj zestaw</button>
+      </div></details>
+      <div class="gen-panel" id="gen-panel" hidden></div>
+      <div class="mylib" id="mylib">
+        <div class="mylib-head hint">Moje zestawy (zapisane zaznaczenia):</div>
+        <button id="lib-save" class="small" title="Zapisz zaznaczone obiekty jako własny zestaw">Zapisz zaznaczenie</button>
+        <span id="mylib-list" class="mylib-list"></span>
+      </div>
+    </section>
+  </aside>
+  <div class="resizer rz-x" id="rz-left" style="grid-area:rzl"></div>
+
+  <main class="viewport-wrap" style="grid-area:view" id="viewport-wrap">
+    <div class="viewport" id="viewport"></div>
+    <div class="vtools" id="vtools">
+      <div id="tool-buttons"><button data-tool="select" data-icon="select" title="Zaznaczanie">Zaznacz</button><button data-tool="terrain" data-icon="terrain" title="Narzędzie terenu">Teren</button></div>
+      <div id="mode-buttons"><button data-mode="translate" data-icon="move" title="Przesuń (1)">Przesuń</button><button data-mode="rotate" data-icon="rotate" title="Obróć (2)">Obróć</button><button data-mode="scale" data-icon="scale" title="Skaluj (3)">Skaluj</button></div>
+    </div>
+    <div class="start-cta" id="start-cta" hidden>
+      <button class="cta-x" id="cta-x" title="Ukryj">×</button>
+      <div class="cta-art" id="cta-art"></div>
+      <div class="cta-txt"><h2>Centrum tworzenia</h2><p>Dziesiątki gotowych pomysłów, światów i dodatków z obrazkami. Wybierz kafelek i buduj.</p>
+      <button id="cta-go" class="cta-go">🏠 Otwórz Centrum</button></div>
+    </div>
+    <div class="play-view" id="play-view" hidden></div>
+    <div class="view-hint">PPM – obrót · kółko – zoom · WASD+Q/E – lot · F – fokus · 1/2/3 – tryb</div>
+  </main>
+  <div class="resizer rz-x" id="rz-right" style="grid-area:rzr"></div>
+
+  <aside class="panel right" style="grid-area:right">
+    <div class="panel-head"><span>Inspektor</span></div>
+    <div id="inspector" class="inspector"></div>
+  </aside>
+
+  <div class="resizer rz-y" id="rz-bottom" style="grid-area:rzb"></div>
+
+  <section class="panel bottom" style="grid-area:bottom">
+    <nav class="tabs">
+      <button data-tab="assets" class="active">Zasoby</button>
+      <button data-tab="terrain">Teren i materiały</button>
+      <button data-tab="rules">Logika (zdarzenia)</button>
+      <button data-tab="settings">Ustawienia</button>
+      <button data-tab="console" class="adv">Konsola</button>
+      <button data-tab="history">Historia i sceny</button>
+      <button data-tab="diag" class="adv">Diagnostyka</button>
+    </nav>
+
+    <div class="tab-body" data-tab-body="assets">
+      <div class="row-btns pad">
+        <label class="file-btn">+ Dodaj pliki (MP3, WAV, OGG, PNG/JPG, GLB)
+          <input id="asset-input" type="file" multiple accept=".mp3,.wav,.ogg,.png,.jpg,.jpeg,.webp,.glb,audio/*,image/*">
+        </label>
+      </div>
+      <div id="assets-list" class="assets-list"></div>
+    </div>
+
+    <div class="tab-body" data-tab-body="terrain" hidden>
+      <div class="terrain-grid">
+        <div class="box">
+          <h4>Generator terenu</h4>
+          <label class="field"><span>Typ</span>
+            <select id="terrain-type">
+              <option value="mountains">Góry</option>
+              <option value="valleys">Doliny</option>
+              <option value="plains">Równiny</option>
+              <option value="mix">Mieszany</option>
+            </select></label>
+          <label class="field"><span>Ziarno</span><input id="terrain-seed" type="number" value="7"></label>
+          <div class="row-btns"><button id="terrain-generate">Generuj</button><button id="terrain-flat">Wyrównaj</button></div>
+          <label class="field check"><input id="terrain-enabled" type="checkbox" checked><span>Teren włączony</span></label>
+        </div>
+        <div class="box">
+          <h4>Pędzel</h4>
+          <label class="field"><span>Tryb</span>
+            <select id="brush-mode">
+              <option value="raise">Podnieś</option>
+              <option value="lower">Obniż</option>
+              <option value="smooth">Wygładź</option>
+              <option value="paint">Maluj materiałem</option>
+            </select></label>
+          <label class="field"><span>Promień <b id="brush-radius-val">12</b></span><input id="brush-radius" type="range" min="2" max="40" step="1" value="12"></label>
+          <label class="field"><span>Siła</span><input id="brush-strength" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+          <p class="hint">Wybierz tryb „Teren” na pasku, następnie przeciągaj LPM po scenie.</p>
+        </div>
+        <div class="box">
+          <h4>Materiały (malowanie)</h4>
+          <div id="paint-palette" class="palette"></div>
+          <p class="hint">Wybrany kolor użyty w trybie „Maluj materiałem”. „A” – automatyczny (trawa / skała / śnieg).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-body" data-tab-body="rules" hidden>
+      <div class="row-btns pad">
+        <button id="rule-add">+ Nowa reguła</button>
+        <button id="rule-touch-add" title="Dla zaznaczonego obiektu: gdy gracz dotyka → punkty, ukryj, dźwięk">+ Dotknięcie zaznaczonego</button>
+      </div>
+      <div class="presets-head hint pad">Gotowe zachowania (jedno kliknięcie):</div>
+      <div class="row-btns pad" id="presets"></div>
+      <div id="rules-list" class="rules-list"></div>
+    </div>
+
+    <div class="tab-body" data-tab-body="settings" hidden>
+      <div class="settings-grid">
+        <label class="field"><span>Jakość grafiki</span>
+          <select id="set-quality">
+            <option value="low">Niska</option><option value="medium">Średnia</option>
+            <option value="high">Wysoka</option><option value="ultra">Ultra</option>
+          </select></label>
+        <label class="field check"><input id="set-snap" type="checkbox" checked><span>Przyciąganie do siatki</span></label>
+        <label class="field"><span>Siatka (m)</span>
+          <select id="set-grid"><option value="0.5">0.5</option><option value="1" selected>1</option><option value="2">2</option><option value="5">5</option></select></label>
+        <label class="field check"><input id="set-fog" type="checkbox" checked><span>Mgła</span></label>
+        <label class="field"><span>Gęstość mgły</span><input id="set-fog-density" type="number" step="0.001" min="0" max="0.05" value="0.006"></label>
+        <label class="field"><span>Pora dnia</span><span class="row-btns"><input id="set-sky" type="range" min="0" max="1" step="0.01"><b id="sky-clock">12:00</b></span></label>
+        <div class="row-btns pad"><button id="btn-pretty" class="small" title="Jakość Ultra, łagodna mgła i zachód słońca">✨ Ładna grafika</button></div>
+        <label class="field"><span>Pora dnia (0 = północ, 0.5 = południe)</span><input id="set-sky-time" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+        <label class="field check"><input id="set-sky-cycle" type="checkbox"><span>Cykl dnia i nocy</span></label>
+        <label class="field"><span>Grawitacja (m/s²)</span><input id="set-gravity" type="number" step="0.5" value="-14"></label>
+        <label class="field"><span>Głośność główna</span><input id="set-master" type="range" min="0" max="1" step="0.05" value="1"></label>
+        <label class="field check"><input id="set-learn" type="checkbox"><span>Tryb nauki (krótkie wyjaśnienia)</span></label>
+        <label class="field check"><input id="set-snap" type="checkbox"><span>Przyciągaj do ziemi podczas przesuwania</span></label>
+        <label class="field"><span>Prędkość ruchu kamery (WASD)</span><input id="set-speed" type="range" min="0.25" max="3" step="0.25"></label>
+        <label class="field check"><input id="set-build" type="checkbox"><span>Tryb budowania (tylko plansza i biblioteka, klawisz B)</span></label>
+        <label class="field"><span>Muzyka tła</span><select id="set-music"></select></label>
+        <label class="field"><span>Głośność muzyki</span><input id="set-music-vol" type="range" min="0" max="1" step="0.05" value="0.4"></label>
+        <label class="field"><span>Muzyka generowana</span><select id="set-music-style"></select></label>
+        <label class="field"><span>Melodia (ziarno)</span><span class="row-btns"><input id="set-music-seed" type="number" min="1" max="99999" value="1"><button id="set-music-roll" class="small">Losuj melodię</button></span></label>
+      </div>
+    </div>
+
+    <div class="tab-body console" data-tab-body="console" hidden>
+      <div class="row-btns pad"><button id="console-clear" class="small">Wyczyść</button></div>
+      <div id="console-body" class="console-body"></div>
+    </div>
+
+    <div class="tab-body" data-tab-body="history" hidden>
+      <div class="scene-row">
+        <label class="field"><span>Scena</span><select id="scene-select"></select></label>
+        <button id="scene-add" class="small">+ Nowa scena</button>
+        <button id="scene-del" class="small danger">Usuń scenę</button>
+        <span class="hint">Każda scena to osobny poziom. Eksport gry zawiera scenę aktywną.</span>
+      </div>
+      <div class="hint pad">Historia zmian (kliknij krok, żeby wrócić do niego):</div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+
+    <div class="tab-body" data-tab-body="diag" hidden>
+      <div class="diag-grid">
+        <div><span>FPS</span><b id="diag-fps">–</b></div>
+        <div><span>Czas klatki (ms)</span><b id="diag-frame">–</b></div>
+        <div><span>Obiekty w projekcie</span><b id="diag-objects">0</b></div>
+        <div><span>Trójkąty (ostatnia klatka)</span><b id="diag-tris">–</b></div>
+        <div><span>Wywołania rysowania</span><b id="diag-calls">–</b></div>
+        <div><span>Błędy</span><b id="diag-errors">0</b></div>
+        <div><span>Tryb</span><b id="diag-mode">edytor</b></div>
+      </div>
+      <div class="row-btns pad"><button id="perf-run">Test wydajności przed eksportem</button></div>
+      <div id="perf-out" class="perf-out"></div>
+      <p class="hint">Liczniki trójkątów i wywołań pochodzą z renderera three.js. Wysokie wartości dla dużych scen: zmniejsz jakość lub liczbę obiektów (las InstancedMesh zajmuje jedno wywołanie).</p>
+    </div>
+  </section>
+
+  <footer class="statusbar" style="grid-area:status">
+    <span id="status-text">Gotowe</span>
+    <span class="panel-toggles">
+      <button data-toggle="left" class="small" title="Pokaż albo ukryj hierarchię">Hierarchia</button>
+      <button data-toggle="bottom" class="small" title="Pokaż albo ukryj dolny panel">Dół</button>
+      <button data-toggle="right" class="small" title="Pokaż albo ukryj inspektora">Inspektor</button>
+    </span>
+    <span class="hint">KAI Game Engine 1.23 · three.js r160</span>
+  </footer>
+</div>
+<script type="module" src="js/editor/app.js"></script>
+</body>
+</html>

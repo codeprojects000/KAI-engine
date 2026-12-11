@@ -1,0 +1,16 @@
+{
+  "name": "kai-game-engine",
+  "version": "1.23.0",
+  "description": "KAI Game Engine 1.0 – miniaturowy silnik gier 3D w przeglądarce (three.js, WebGL)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "build": "node tools/build.mjs && cp KAI-Engine.html ../index.html",
+    "test": "node tests/run-tests.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "three": "0.160.0"
+  }
+}
